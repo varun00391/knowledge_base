@@ -1,0 +1,141 @@
+---
+alwaysApply: true
+---
+# Full Stack Project Rules
+
+## Architecture
+
+Always separate:
+
+* Frontend
+* Backend
+* Database
+
+Never mix frontend and backend code.
+
+---
+
+## Repository Structure
+
+project-root/
+
+├── backend/
+├── frontend/
+├── docker-compose.yml
+├── .env
+├── README.md
+
+---
+
+<!-- ## Docker
+
+Every project must run using:
+
+docker compose up --build
+
+No manual setup should be required. -->
+
+---
+
+## Environment Variables
+
+Use:
+
+.env.example
+
+Document all variables.
+
+Never commit:
+
+.env
+
+---
+
+## Git
+
+Use:
+
+.gitignore
+
+Ignore:
+
+* node_modules
+* .next
+* **pycache**
+* .env
+* .pytest_cache
+* coverage
+
+---
+
+## CI/CD
+
+Generate:
+
+.github/workflows/
+
+Requirements:
+
+* Frontend build
+* Backend tests
+* Docker build validation
+
+---
+
+## Monitoring
+
+Prepare for:
+
+* Prometheus
+* Grafana
+
+Health endpoints required.
+
+---
+
+## Logging
+
+Structured logs only.
+
+No print statements.
+
+---
+
+## Security
+
+Required:
+
+* JWT Authentication
+* HTTPS Ready
+* Input Validation
+* Secure Headers
+* CORS
+
+---
+
+## Documentation
+
+Maintain:
+
+README.md
+
+Must include:
+
+* Architecture Diagram
+* Local Setup
+* Docker Setup
+* Deployment Steps
+
+---
+
+## Code Review Checklist
+
+Before generating code verify:
+
+* Clean Architecture
+* Modular Design
+* Dockerized
+* Tested
+* Documented
+* Secure
+* Production Ready

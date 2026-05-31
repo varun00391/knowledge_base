@@ -1,0 +1,222 @@
+---
+alwaysApply: true
+---
+## Folder Structure
+
+backend/
+│
+├── app/
+│   ├── api/
+│   │   ├── routes/
+│   │   └── dependencies/
+│   │
+│   ├── core/
+│   │   ├── config/
+│   │   ├── security/
+│   │   └── logging/
+│   │
+│   ├── db/
+│   │   ├── models/
+│   │   ├── repositories/
+│   │   └── connection.py
+│   │
+│   ├── schemas/
+│   │
+│   ├── services/
+│   │
+│   ├── utils/
+│   │
+│   ├── middleware/
+│   │
+│   └── main.py
+│
+├── tests/
+│
+├── requirements/
+│
+└── Dockerfile
+
+Environment configuration lives at the project root (see Environment Variables below).
+
+---
+
+## Environment Variables
+
+* Use a single `.env` file at the **project root** (not inside `backend/`).
+* Provide `.env.example` at the project root with all required variables documented.
+* Load configuration in `app/core/config/` from the root `.env`.
+* Never commit `.env`.
+* Never hardcode secrets, API keys, or database URLs.
+
+---
+
+## API Design
+
+* Use REST conventions.
+* Use API versioning.
+
+Example:
+
+/api/v1/users
+/api/v1/projects
+
+* Every endpoint must have:
+
+  * Request schema
+  * Response schema
+  * Proper status codes
+  * Error handling
+
+---
+
+## Validation
+
+* Use Pydantic V2.
+* Never accept raw request data.
+* Validate all inputs.
+
+---
+
+## Database
+
+* Use **MongoDB** only. Do not introduce PostgreSQL or other SQL databases unless explicitly approved.
+* Use **Motor** (async) for database access.
+* Use **collections**, not SQL tables.
+* **Repository pattern required** — all database operations must go through repositories.
+* Do not use SQLAlchemy, Alembic, or raw SQL.
+* Define document models in `app/db/models/`.
+* Manage indexes explicitly (startup scripts or dedicated index setup); do not use SQL-style migrations.
+
+---
+
+## Redis
+
+* Redis is a first-class component (cache, sessions, rate limiting, Celery broker, future agent coordination).
+* Access Redis through dedicated clients or services in `app/core/` or `app/services/`.
+* Configure Redis via root `.env` variables.
+
+---
+
+## Object Storage (MinIO)
+
+* Use **MinIO** for Phase 1 original file storage (S3-compatible API).
+* Access object storage through `StorageService` in `app/services/storage_service.py`.
+* Never store original file bytes in MongoDB.
+* Use project-scoped object paths: `projects/{project_id}/{file_id}/{filename}`.
+* Configure MinIO via root `.env` variables (`MINIO_*`).
+* Verify MinIO connectivity in readiness checks.
+
+---
+
+## Logging
+
+Use structured logging.
+
+Required:
+
+* Request logs
+* Error logs
+* Service logs
+
+Never use print().
+
+Use logging module.
+
+---
+
+## Security
+
+Required:
+
+* Environment variables (root `.env`)
+* JWT Authentication
+* Password hashing using bcrypt
+* Rate limiting
+* CORS
+* Input validation
+
+Never hardcode:
+
+* API Keys
+* Secrets
+* Database URLs
+
+---
+
+## Testing
+
+Use Pytest.
+
+Minimum coverage:
+
+* Service layer tests
+* API tests
+* Repository tests
+
+Mock external services.
+
+---
+
+## Docker
+
+Backend must be containerized.
+
+Requirements:
+
+* Multi-stage Docker build
+* Non-root user
+* Healthcheck endpoint
+* Read environment from root `.env` via `docker-compose.yml` (do not duplicate env files per service)
+
+Example endpoint:
+
+GET /health
+
+Response:
+
+{
+"status": "healthy"
+}
+
+---
+
+## Documentation
+
+Every project must contain:
+
+README.md
+
+Include:
+
+* Setup
+* Environment Variables
+* Docker Commands
+* API Endpoints
+* Deployment Instructions
+
+---
+
+## Code Style
+
+* Use type hints everywhere.
+* Follow PEP8.
+* Use docstrings.
+* Prefer async endpoints.
+* Keep functions small and focused.
+
+---
+
+## Production Readiness Checklist
+
+Before completion verify:
+
+* No hardcoded secrets
+* Root `.env.example` documents all required variables
+* Logging enabled
+* Error handling implemented
+* Dockerized
+* Tests written
+* README updated
+* Health endpoint exists
+* MongoDB indexes defined for queried fields
+* Repository layer covers all database access

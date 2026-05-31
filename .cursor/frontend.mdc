@@ -1,0 +1,200 @@
+---
+alwaysApply: true
+---
+## Folder Structure
+
+frontend/
+│
+├── app/
+│
+├── components/
+│   ├── common/
+│   ├── forms/
+│   ├── layout/
+│   └── ui/
+│
+├── features/
+│
+├── hooks/
+│
+├── lib/
+│
+├── services/
+│
+├── store/
+│
+├── types/
+│
+├── utils/
+│
+├── public/
+│
+└── styles/
+
+---
+
+## UI Requirements
+
+Use:
+
+* TailwindCSS
+* shadcn/ui
+
+Requirements:
+
+* Responsive Design
+* Mobile First
+* Dark Mode Support
+* Accessibility Support
+* Keyboard Navigation
+
+---
+
+## TypeScript
+
+Required:
+
+* Strict mode enabled
+* No any types
+* Shared interfaces
+* Reusable types
+
+---
+
+## API Layer
+
+Use:
+
+* Axios
+
+Create:
+
+services/
+api.ts
+
+Rules:
+
+* Centralized API client
+* Request interceptors
+* Response interceptors
+* Error handling
+
+---
+
+## State Management
+
+Use:
+
+* Zustand for global state
+* React Query for server state
+
+Avoid unnecessary global state.
+
+---
+
+## Forms
+
+Use:
+
+* React Hook Form
+* Zod Validation
+
+Requirements:
+
+* Client-side validation
+* Error messages
+* Loading states
+
+---
+
+## Components
+
+Rules:
+
+* One responsibility per component
+* Reusable design
+* Proper props typing
+* Avoid prop drilling
+
+Use custom hooks when logic becomes complex.
+
+---
+
+## Performance
+
+Required:
+
+* Lazy loading
+* Dynamic imports
+* Image optimization
+* Memoization where needed
+
+Avoid:
+
+* Unnecessary re-renders
+
+---
+
+## Error Handling
+
+Required:
+
+* Error boundaries
+* API error handling
+* Loading states
+* Empty states
+
+---
+
+## Testing
+
+Use:
+
+* Jest
+* React Testing Library
+
+Required:
+
+* Component tests
+* Hook tests
+* Utility tests
+
+---
+
+## SEO
+
+Required:
+
+* Metadata API
+* Open Graph Tags
+* Sitemap
+* Robots.txt
+
+---
+
+## Documentation
+
+README must include:
+
+* Setup
+* Scripts
+* Build Instructions
+* Environment Variables
+
+---
+
+## Production Readiness Checklist
+
+Before completion verify:
+
+* Responsive UI
+* Accessibility support
+* Typescript strict mode
+* Error handling
+* Loading states
+* Tests added
+* API integration completed
+* Environment variables configured
+---
+alwaysApply: true
+---
