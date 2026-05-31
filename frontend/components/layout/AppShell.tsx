@@ -11,7 +11,7 @@ export function AppShell({ children }: AppShellProps) {
   return (
     <div className="flex h-screen overflow-hidden">
       <Sidebar />
-      <main className="flex-1 overflow-y-auto bg-background">{children}</main>
+      <main className="flex min-h-0 min-w-0 flex-1 bg-background">{children}</main>
     </div>
   );
 }

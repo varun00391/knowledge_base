@@ -9,12 +9,15 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { StatusBadge } from "@/components/files/StatusBadge";
+import { ViewContentButton } from "@/components/files/ViewContentButton";
 
 interface FileTableProps {
   files: KnowledgeFile[];
+  selectedFileId: string | null;
+  onViewFile: (fileId: string) => void;
 }
 
-export function FileTable({ files }: FileTableProps) {
+export function FileTable({ files, selectedFileId, onViewFile }: FileTableProps) {
   if (files.length === 0) {
     return (
       <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
@@ -33,6 +36,7 @@ export function FileTable({ files }: FileTableProps) {
             <TableHead>Size</TableHead>
             <TableHead>Uploaded</TableHead>
             <TableHead>Status</TableHead>
+            <TableHead className="text-right">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -44,6 +48,14 @@ export function FileTable({ files }: FileTableProps) {
               <TableCell>{formatDate(file.created_at)}</TableCell>
               <TableCell>
                 <StatusBadge status={file.status} />
+              </TableCell>
+              <TableCell className="text-right">
+                <ViewContentButton
+                  fileId={file.file_id}
+                  status={file.status}
+                  isActive={selectedFileId === file.file_id}
+                  onView={onViewFile}
+                />
               </TableCell>
             </TableRow>
           ))}

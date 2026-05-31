@@ -102,6 +102,7 @@ Key variables:
 | POST | `/api/v1/projects/{id}/files` | Upload files |
 | GET | `/api/v1/projects/{id}/files` | List project files |
 | POST | `/api/v1/projects/{id}/files/process` | Trigger file processing |
+| GET | `/api/v1/files/{file_id}/content` | Get merged extracted content |
 
 ## Testing
 

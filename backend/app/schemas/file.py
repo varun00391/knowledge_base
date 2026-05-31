@@ -29,3 +29,10 @@ class ProcessFilesResponse(BaseModel):
     reused: int
     skipped: int
     message: str
+
+
+class FileExtractedContentResponse(BaseModel):
+    file_id: str
+    file_name: str
+    status: FileStatus
+    content: str

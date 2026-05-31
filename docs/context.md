@@ -84,6 +84,13 @@ knowledgebase/
 - Status badges with color coding
 - Empty state when no projects exist
 - Auto-polling file status during active processing
+- Extracted content viewer: three-panel layout with right-side panel, View action on completed files
+
+### Extracted Content Viewer
+- View button on completed files in file table
+- Right-side integrated panel (~45% width) for reading merged extracted text
+- Merged plain-text output hides page/section internal structure
+- Loading skeleton and error states
 
 ---
 
@@ -117,6 +124,7 @@ None.
 | POST | `/api/v1/projects/{project_id}/files` | Upload one or more files | Completed |
 | GET | `/api/v1/projects/{project_id}/files` | List project files | Completed |
 | POST | `/api/v1/projects/{project_id}/files/process` | Trigger processing for uploaded files | Completed |
+| GET | `/api/v1/files/{file_id}/content` | Get merged extracted content for a completed file | Completed |
 
 ---
 
@@ -155,6 +163,7 @@ Not implemented in Phase 1. Queue architecture prepared for future agent/worker 
 1. **Create Project** → internal collection auto-created → navigate to dashboard
 2. **Upload Files** → hash + MinIO storage + MongoDB metadata (`uploaded`)
 3. **Process Files** → hash dedup check → route to queue → Celery worker → extract → normalize → store → `completed`
+4. **View Content** → click View on completed file → fetch merged text → read in right-side panel
 
 ---
 

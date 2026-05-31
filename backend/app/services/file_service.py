@@ -11,6 +11,7 @@ from app.db.repositories.extracted_content_repository import ExtractedContentRep
 from app.db.repositories.file_repository import FileRepository
 from app.services.project_service import ProjectService
 from app.services.storage_service import StorageService
+from app.utils.content_merger import merge_normalized_content
 from app.workers.queue_router import route_file_to_queue
 from app.workers.tasks.document_tasks import process_document_file
 from app.workers.tasks.media_tasks import process_audio_video_file
@@ -176,3 +177,38 @@ class FileService:
             file_doc["file_id"],
             existing["file_id"],
         )
+
+    async def get_file_content(self, file_id: str) -> dict:
+        file_doc = await self._file_repo.get_by_id(file_id)
+        if file_doc is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"File {file_id} not found",
+            )
+
+        if file_doc["status"] != FileStatus.COMPLETED:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Extraction is not completed. Current status: {file_doc['status']}",
+            )
+
+        extracted = await self._content_repo.get_by_file_id(file_id)
+        if extracted is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Extracted content is not available for this file",
+            )
+
+        merged_content = merge_normalized_content(extracted.get("normalized_content"))
+        if not merged_content:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Extracted content is empty or unavailable",
+            )
+
+        return {
+            "file_id": file_doc["file_id"],
+            "file_name": file_doc["filename"],
+            "status": file_doc["status"],
+            "content": merged_content,
+        }

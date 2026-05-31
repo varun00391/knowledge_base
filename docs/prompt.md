@@ -644,3 +644,25 @@ Issues: none
 
 Status:
 Completed
+
+---
+
+Timestamp:
+2026-05-31 18:00:00
+
+User Instruction: Feature Request: View Extracted Content — backend GET /files/{file_id}/content, frontend View button and right-side extracted content panel.
+
+AI Understanding: Allow users to view merged extracted text for completed files. Backend merges internal page/section segments into a single content string. Frontend adds Actions column, View button (completed only), and integrated right-side panel (~45% width) with loading/empty states.
+
+Implementation Plan: Add content merger utility, FileService.get_file_content, GET /api/v1/files/{file_id}/content, frontend viewer components, three-panel layout, update context.md and README.
+
+Files Created: backend/app/utils/content_merger.py, backend/app/api/routes/file_content.py, backend/tests/test_content_merger.py, backend/tests/test_file_content.py, frontend/services/files.ts, frontend/types/file-content.ts, frontend/components/files/ViewContentButton.tsx, frontend/components/viewer/ExtractedContentPanel.tsx, frontend/components/viewer/ExtractedContentHeader.tsx, frontend/components/viewer/ExtractedContentViewer.tsx, frontend/components/ui/skeleton.tsx
+
+Files Modified: backend/app/schemas/file.py, backend/app/services/file_service.py, backend/app/main.py, frontend/components/files/FileTable.tsx, frontend/components/dashboard/ProjectDashboard.tsx, frontend/components/layout/AppShell.tsx, docs/context.md, docs/prompt.md, README.md
+
+Implementation Summary: New endpoint returns file_id, file_name, status, and merged content string. Errors: 404 for missing file/content, 400 for non-completed status. Frontend three-panel layout with View action, React Query fetch, skeleton loading, close button, single active viewer.
+
+Issues: none
+
+Status:
+Completed
