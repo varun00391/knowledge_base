@@ -68,12 +68,13 @@ def process_document_file(self, file_id: str) -> dict:
             upsert=True,
         )
 
-        files.update_one(
-            {"file_id": file_id},
-            {"$set": {"status": FileStatus.COMPLETED, "updated_at": _utc_now()}, "$unset": {"error_message": ""}},
-        )
-        logger.info("Processed document file %s in %ss", file_id, processing_time)
-        return {"file_id": file_id, "status": FileStatus.COMPLETED}
+        logger.info("Extraction + normalization completed for %s in %ss", file_id, processing_time)
+
+        from app.workers.tasks.knowledge_tasks import run_knowledge_pipeline
+        run_knowledge_pipeline.apply_async(kwargs={"file_id": file_id}, queue="document_queue")
+        logger.info("Dispatched knowledge pipeline for file %s", file_id)
+
+        return {"file_id": file_id, "status": "knowledge_pipeline_dispatched"}
 
     except Exception as exc:
         logger.exception("Failed to process document file %s", file_id)

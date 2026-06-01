@@ -666,3 +666,113 @@ Issues: none
 
 Status:
 Completed
+
+---
+
+Timestamp:
+2026-06-01 10:00:00
+
+User Instruction: now phase-1 is completed now use @docs/phase_2_flow_2.md file & implement phase-2 also. i will be use groq api for llm for now later i want it to use any llm api as per user choice.
+
+AI Understanding: Implement Phase 2 hybrid RAG per phase_2_flow_2.md: knowledge preparation pipeline (metadata, structure, chunking, enrichment, indexing), Qdrant + Typesense hybrid retrieval, full RAG pipeline with citations, pluggable LLM layer defaulting to Groq.
+
+Implementation Plan: Add LLM provider abstraction; implement RAG services (query analysis, router, retrievers, fusion, reranker, compression, citations, validation); add Qdrant/Typesense services and Docker services; wire knowledge pipeline after extraction; add query API; wire frontend chat; update env example and tests; update context.md.
+
+Files Created: backend/app/services/llm/ (base, factory, openai_compatible), backend/app/services/rag/ (pipeline, query_analysis, router, retrievers, fusion, reranker, compression, citations, context_assembly, answer_generator, validation, models), backend/app/services/knowledge/ (qdrant_service, typesense_service, embedding_service, chunking_service, metadata_extractor, structure_extractor, metadata_enrichment, parent_child_mapper), backend/app/api/routes/query.py, backend/app/schemas/rag.py, backend/app/db/repositories/chunk_repository.py, metadata_repository.py, structure_repository.py, relationship_repository.py, backend/app/workers/tasks/knowledge_tasks.py, backend/tests/test_rag.py, backend/tests/test_query_api.py, frontend/services/query.ts, frontend/components/chat/ (ChatWindow, ChatMessage, ChatInput, SourceList)
+
+Files Modified: backend/app/core/config/settings.py, backend/app/core/constants.py, backend/app/main.py, backend/app/db/indexes.py, backend/app/workers/celery_app.py, backend/app/workers/tasks/document_tasks.py, docker-compose.yml, .env.example, frontend/types/index.ts, docs/context.md, docs/prompt.md
+
+Implementation Summary: Phase 2 backend delivered. Knowledge pipeline runs after extraction: metadata → structure → chunking → enrichment → parent-child mapping → parallel Qdrant/Typesense indexing. RAG pipeline: query analysis, hybrid router, parallel BM25/vector/parent/structure/vision retrieval, weighted RRF fusion, cross-encoder rerank, compression, citation validation, LLM answer generation, answer validation. LLM factory supports Groq (default), OpenAI, Azure OpenAI, Ollama, and generic OpenAI-compatible APIs via LLM_PROVIDER. Docker Compose adds Qdrant, Typesense, celery-worker-indexing. Query API POST /api/v1/projects/{project_id}/query returns answer, citations, sources, validation, query analysis, router weights.
+
+Issues: context.md and prompt.md not fully updated during implementation (addressed in follow-up entry).
+
+Status:
+Completed
+
+---
+
+Timestamp:
+2026-06-01 14:39:00
+
+User Instruction: make frontend UI changes. @docs/frontend_ui_updated.md is the new updated file & @docs/frontend_ui.md is the current file.
+
+AI Understanding: Restructure frontend from dashboard-centric layout to Knowledge Assistant Workspace: chat as primary center panel, file management in compact right panel, sidebar unchanged.
+
+Implementation Plan: Create chat and right-panel components; refactor ProjectDashboard to three-panel layout; wire ChatWindow to query API; simplify upload to button-based flow; update AppShell and EmptyState; verify TypeScript and Next.js build.
+
+Files Created: frontend/components/chat/ChatWindow.tsx, ChatMessage.tsx, ChatInput.tsx, SourceList.tsx, frontend/components/right-panel/RightPanel.tsx, MetricsPanel.tsx, UploadFilesButton.tsx, CompactFileTable.tsx
+
+Files Modified: frontend/components/dashboard/ProjectDashboard.tsx, ProjectHeader.tsx, frontend/components/layout/AppShell.tsx, EmptyState.tsx, ProcessFilesButton.tsx, UploadDropzone.tsx, frontend/services/query.ts, docs/context.md, docs/prompt.md
+
+Implementation Summary: Three-panel layout implemented — sidebar (260px) | chat (flex) | right panel (340px). Center shows ChatGPT-style conversation with project header, messages, source citations, and chat input. Right panel has compact metrics, upload button, process button, and scrollable file table. Removed drag-drop upload zone and large inline stats from main area. Build passes.
+
+Issues: context.md and prompt.md not fully updated during implementation (addressed in follow-up entry).
+
+Status:
+Completed
+
+---
+
+Timestamp:
+2026-06-01 18:23:00
+
+User Instruction: error: groq API key is not configured — but i have already updated .env file with groq api key & model. explain the issue.
+
+AI Understanding: User sees ValueError from answer_generator because GROQ_API_KEY is empty at runtime despite believing they configured it.
+
+Implementation Plan: Diagnose env loading chain (root .env → docker-compose env_file → Pydantic settings); explain missing LLM vars in saved .env vs .env.example.
+
+Files Created: none
+
+Files Modified: none
+
+Implementation Summary: Root cause identified — LLM variables (LLM_PROVIDER, GROQ_API_KEY, GROQ_MODEL, RAG_* settings) exist in .env.example but were missing from the user's saved root .env. Docker injects only vars present in .env via env_file. User must copy LLM section from .env.example to .env and restart containers.
+
+Issues: none
+
+Status:
+Completed
+
+---
+
+Timestamp:
+2026-06-01 18:51:00
+
+User Instruction: when chatting and screen fills with Q&A, chat input disappears — it should remain fixed at bottom like ChatGPT with messages scrolling above.
+
+AI Understanding: Flex layout height chain not constraining chat area; messages grow page instead of scrolling inside fixed container, pushing input off-screen.
+
+Implementation Plan: Add min-h-0 and overflow-hidden through layout chain (body → providers → AppShell → ProjectDashboard → ChatWindow); pin ChatInput with shrink-0; make messages area the sole scroll container.
+
+Files Created: none
+
+Files Modified: frontend/app/layout.tsx, frontend/app/providers.tsx, frontend/components/layout/AppShell.tsx, frontend/components/dashboard/ProjectDashboard.tsx, frontend/components/chat/ChatWindow.tsx, frontend/components/chat/ChatInput.tsx
+
+Implementation Summary: Fixed full height chain — body h-full overflow-hidden, providers wrapper h-full, main overflow-hidden, center column overflow-hidden, ChatWindow messages area min-h-0 flex-1 overflow-y-auto, ChatInput shrink-0 pinned at bottom. Messages scroll above input like ChatGPT.
+
+Issues: Initial fix (min-h-0 on ProjectDashboard only) was insufficient; second pass fixed root layout.tsx body overflow.
+
+Status:
+Completed
+
+---
+
+Timestamp:
+2026-06-01 19:30:00
+
+User Instruction: update the @docs/prompt.md & @docs/context.md files also, they are not getting updated.
+
+AI Understanding: Documentation drift — Phase 2 RAG, chat UI, and related changes were implemented but context.md and prompt.md were not kept current.
+
+Implementation Plan: Rewrite context.md to reflect Phase 2 architecture, features, APIs, collections, search, env vars, and decisions; append missing prompt.md audit entries for Phase 2, frontend UI, chat scroll fix, and Groq config issue.
+
+Files Created: none
+
+Files Modified: docs/context.md, docs/prompt.md
+
+Implementation Summary: context.md updated to Phase 2 current state (Qdrant, Typesense, RAG pipeline, chat workspace UI, new collections, extended file statuses, query API, LLM env vars). prompt.md appended with audit entries for all work since View Extracted Content feature.
+
+Issues: none
+
+Status:
+Completed

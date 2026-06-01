@@ -33,6 +33,34 @@ async def ensure_indexes(db: AsyncIOMotorDatabase) -> None:
             IndexModel([("source_file_hash", ASCENDING)]),
         ]
     )
+    await db.document_metadata.create_indexes(
+        [
+            IndexModel([("file_id", ASCENDING)], unique=True),
+            IndexModel([("project_id", ASCENDING)]),
+        ]
+    )
+    await db.document_structure.create_indexes(
+        [
+            IndexModel([("file_id", ASCENDING)], unique=True),
+            IndexModel([("project_id", ASCENDING)]),
+        ]
+    )
+    await db.chunks.create_indexes(
+        [
+            IndexModel([("chunk_id", ASCENDING)], unique=True),
+            IndexModel([("file_id", ASCENDING)]),
+            IndexModel([("project_id", ASCENDING)]),
+            IndexModel([("section_id", ASCENDING)]),
+        ]
+    )
+    await db.relationships.create_indexes(
+        [
+            IndexModel([("parent_id", ASCENDING)]),
+            IndexModel([("child_id", ASCENDING)]),
+            IndexModel([("parent_type", ASCENDING), ("child_type", ASCENDING)]),
+            IndexModel([("project_id", ASCENDING)]),
+        ]
+    )
 
 
 def utc_now() -> datetime:

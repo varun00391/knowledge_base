@@ -13,3 +13,12 @@ PyMuPDF==1.25.1
 python-docx==1.1.2
 python-pptx==1.0.2
 openpyxl==3.1.5
+
+# Phase 1 Upgrade: Knowledge Preparation & Indexing
+qdrant-client==1.12.1
+typesense==0.21.0
+sentence-transformers==3.3.1
+FlagEmbedding==1.2.11
+Pillow==11.1.0
+pytesseract==0.3.13
+openai-whisper==20240930

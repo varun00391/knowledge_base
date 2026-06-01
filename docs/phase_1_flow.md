@@ -19,14 +19,16 @@ Build a scalable ingestion platform capable of:
 
 ## Tech Stack
 
-| Layer | Technology |
-|---|---|
-| Backend | FastAPI |
-| Database | MongoDB |
-| Object Storage | MinIO |
-| Message Broker | Redis |
-| Background Processing | Celery |
-| Containerization | Docker Compose |
+
+| Layer                 | Technology     |
+| --------------------- | -------------- |
+| Backend               | FastAPI        |
+| Database              | MongoDB        |
+| Object Storage        | MinIO          |
+| Message Broker        | Redis          |
+| Background Processing | Celery         |
+| Containerization      | Docker Compose |
+
 
 ---
 
@@ -58,6 +60,7 @@ Project → Collection → Files
 User uploads one or multiple files.
 
 **Supported Phase 1 formats:**
+
 - PDF
 - DOCX
 - PPTX
@@ -80,56 +83,66 @@ User uploads one or multiple files.
 
 ### `projects`
 
-| Field | Description |
-|---|---|
-| project_id | Unique project identifier |
-| name | Project name |
-| description | Project description |
-| created_at | Creation timestamp |
+
+| Field       | Description               |
+| ----------- | ------------------------- |
+| project_id  | Unique project identifier |
+| name        | Project name              |
+| description | Project description       |
+| created_at  | Creation timestamp        |
+
 
 ### `collections`
 
 Internal collection mapping (backend only, not exposed to users).
 
-| Field | Description |
-|---|---|
+
+| Field         | Description                  |
+| ------------- | ---------------------------- |
 | collection_id | Unique collection identifier |
-| project_id | Associated project |
+| project_id    | Associated project           |
+
 
 ### `files`
 
-| Field | Description |
-|---|---|
-| file_id | Unique file identifier |
-| project_id | Associated project |
-| collection_id | Associated collection |
-| filename | Original file name |
-| file_type | File extension/type |
-| file_hash | SHA256 content hash |
-| storage_path | MinIO object path |
-| status | Current processing status |
-| created_at | Upload timestamp |
+
+| Field         | Description               |
+| ------------- | ------------------------- |
+| file_id       | Unique file identifier    |
+| project_id    | Associated project        |
+| collection_id | Associated collection     |
+| filename      | Original file name        |
+| file_type     | File extension/type       |
+| file_hash     | SHA256 content hash       |
+| storage_path  | MinIO object path         |
+| status        | Current processing status |
+| created_at    | Upload timestamp          |
+
 
 **Status values:**
 
-| Status | Meaning |
-|---|---|
-| `uploaded` | File stored, awaiting processing trigger |
-| `queued` | Sent to processing queue |
-| `extracting` | Worker is extracting content |
-| `normalizing` | Converting to normalized format |
-| `completed` | Fully processed and stored |
-| `failed` | Processing error occurred |
+
+| Status        | Meaning                                  |
+| ------------- | ---------------------------------------- |
+| `uploaded`    | File stored, awaiting processing trigger |
+| `queued`      | Sent to processing queue                 |
+| `extracting`  | Worker is extracting content             |
+| `normalizing` | Converting to normalized format          |
+| `completed`   | Fully processed and stored               |
+| `failed`      | Processing error occurred                |
+
 
 ### `extracted_content`
 
 Stores normalized extracted content post-processing.
 
-| Field | Description |
-|---|---|
-| file_id | Reference to source file |
-| normalized_content | Extracted and normalized text |
+
+| Field               | Description                                             |
+| ------------------- | ------------------------------------------------------- |
+| file_id             | Reference to source file                                |
+| normalized_content  | Extracted and normalized text                           |
 | extraction_metadata | Metadata from extraction (page count, word count, etc.) |
+
 
 ---
 
@@ -141,11 +154,13 @@ When the user clicks **"Process Files"**:
 2. Check if the same file was already processed
 
 **If duplicate:**
+
 - Reuse existing extraction data
 - Associate with current project
 - Mark as `completed`
 
 **If not duplicate:**
+
 - Send file to Queue Router
 
 ---
@@ -157,14 +172,17 @@ The Queue Router is responsible **only for routing** — it does not perform ext
 It examines the file type and routes files to the appropriate queue.
 
 ### `document_queue`
+
 Handles: PDF, DOCX, PPTX, XLSX, TXT, Markdown
 
 ### `vision_queue`
+
 Handles: JPG, JPEG, PNG, TIFF, WEBP
 
 > **Phase 1:** Only queue architecture should exist. No OCR or Vision LLM implementation required yet.
 
 ### `audio_video_queue`
+
 Handles: MP3, WAV, MP4, MOV, MKV
 
 > **Phase 1:** Only queue architecture should exist. No Whisper or transcription implementation required yet.
@@ -195,6 +213,7 @@ Workers should process jobs concurrently.
 The architecture should support future worker auto-scaling.
 
 **Example trigger:**
+
 ```
 if queue_length(document_queue) > 100:
     increase_worker_count()
@@ -208,12 +227,14 @@ Implementation can be added later. Design should remain compatible.
 
 Workers call file-type-specific extractors:
 
-| File Type | Library |
-|---|---|
-| PDF | PyMuPDF |
-| DOCX | python-docx |
-| PPTX | python-pptx |
-| XLSX | openpyxl |
+
+| File Type | Library     |
+| --------- | ----------- |
+| PDF       | PyMuPDF     |
+| DOCX      | python-docx |
+| PPTX      | python-pptx |
+| XLSX      | openpyxl    |
+
 
 Each extractor returns raw extracted content.
 
@@ -335,3 +356,4 @@ Do **NOT** implement any of the following — these belong to later phases:
 - Background Processing (Celery + Redis)
 - Content Extraction
 - Normalized Storage (MongoDB + MinIO)
+

@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
+import { Loader2, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface ProcessFilesButtonProps {
@@ -15,8 +15,17 @@ export function ProcessFilesButton({
   onProcess,
 }: ProcessFilesButtonProps) {
   return (
-    <Button onClick={onProcess} disabled={disabled || isProcessing}>
-      {isProcessing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+    <Button
+      variant="outline"
+      className="w-full justify-start gap-2"
+      onClick={onProcess}
+      disabled={disabled || isProcessing}
+    >
+      {isProcessing ? (
+        <Loader2 className="h-4 w-4 animate-spin" />
+      ) : (
+        <Zap className="h-4 w-4" />
+      )}
       Process Files
     </Button>
   );

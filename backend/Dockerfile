@@ -5,7 +5,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     gcc \
     && rm -rf /var/lib/apt/lists/*
 
+RUN pip install --no-cache-dir "setuptools<75" wheel
+
 COPY requirements/base.txt requirements/base.txt
+RUN pip install --no-cache-dir --user --no-build-isolation openai-whisper==20240930 FlagEmbedding==1.2.11
 RUN pip install --no-cache-dir --user -r requirements/base.txt
 
 FROM python:3.11-slim
@@ -22,7 +25,8 @@ ENV PATH=/home/appuser/.local/bin:$PATH
 
 COPY app ./app
 
-RUN chown -R appuser:appuser /app
+RUN mkdir -p /home/appuser/.cache && \
+    chown -R appuser:appuser /home/appuser /app
 USER appuser
 
 EXPOSE 8000

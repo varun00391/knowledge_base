@@ -3,6 +3,11 @@ export type FileStatus =
   | "queued"
   | "extracting"
   | "normalizing"
+  | "metadata_extracting"
+  | "structure_extracting"
+  | "chunking"
+  | "enriching"
+  | "indexing"
   | "completed"
   | "failed";
 
@@ -62,4 +67,35 @@ export interface UploadProgressItem {
   progress: number;
   status: "uploading" | "completed" | "failed";
   error?: string;
+}
+
+export interface ChatSource {
+  filename: string;
+  page?: number;
+  section?: string;
+  chunk_id?: string;
+  display?: string;
+}
+
+export interface QueryResponse {
+  answer: string;
+  citations: Array<{
+    document_id: string;
+    document_name: string;
+    chunk_id: string;
+    source_type: string;
+    page?: number;
+    section?: string;
+    display?: string;
+  }>;
+  sources: ChatSource[];
+  chunks_used: number;
+}
+
+export interface ChatMessage {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  sources?: ChatSource[];
+  timestamp: string;
 }

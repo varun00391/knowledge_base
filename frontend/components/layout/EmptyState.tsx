@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { createProject } from "@/services/projects";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
+import { MessageSquare } from "lucide-react";
 
 export function EmptyState() {
   const router = useRouter();
@@ -26,9 +27,12 @@ export function EmptyState() {
       <Sidebar />
       <main className="flex flex-1 items-center justify-center bg-muted/20">
         <div className="max-w-md space-y-4 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
+            <MessageSquare className="h-6 w-6 text-primary" />
+          </div>
           <h2 className="text-3xl font-semibold">Welcome to KnowledgeOS</h2>
           <p className="text-muted-foreground">
-            Create a project or upload documents to get started.
+            Create a project and upload documents to start asking questions about your knowledge base.
           </p>
           <Button onClick={() => setDialogOpen(true)}>Create Project</Button>
         </div>

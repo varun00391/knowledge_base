@@ -79,6 +79,11 @@ class FileRepository:
                                             FileStatus.QUEUED,
                                             FileStatus.EXTRACTING,
                                             FileStatus.NORMALIZING,
+                                            FileStatus.METADATA_EXTRACTING,
+                                            FileStatus.STRUCTURE_EXTRACTING,
+                                            FileStatus.CHUNKING,
+                                            FileStatus.ENRICHING,
+                                            FileStatus.INDEXING,
                                         ],
                                     ]
                                 },
