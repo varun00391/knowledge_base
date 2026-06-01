@@ -11,6 +11,7 @@ from app.schemas.rag import (
     SourceResponse,
     ValidationResponse,
 )
+from app.services.chat_service import ChatService
 from app.services.rag.pipeline import RAGPipeline
 
 router = APIRouter(prefix="/api/v1/projects", tags=["query"])
@@ -22,14 +23,30 @@ async def query_project(
     payload: ProjectQueryRequest,
     db: AsyncIOMotorDatabase = Depends(get_db),
 ) -> ProjectQueryResponse:
+    chat_service = ChatService(db)
+    await chat_service.save_message(project_id, "user", payload.query)
+
     filters = payload.filters
     pipeline = RAGPipeline(db)
-    result = await pipeline.query(
+    try:
+        result = await pipeline.query(
+            project_id,
+            payload.query,
+            file_ids=filters.file_ids if filters else None,
+            file_types=filters.file_types if filters else None,
+            tags=filters.tags if filters else None,
+        )
+    except Exception as exc:
+        error_answer = f"Sorry, I could not process your question. {exc}"
+        await chat_service.save_message(project_id, "assistant", error_answer)
+        raise
+
+    sources = result.sources
+    await chat_service.save_message(
         project_id,
-        payload.query,
-        file_ids=filters.file_ids if filters else None,
-        file_types=filters.file_types if filters else None,
-        tags=filters.tags if filters else None,
+        "assistant",
+        result.answer,
+        sources=sources,
     )
 
     citations = [

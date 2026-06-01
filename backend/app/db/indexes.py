@@ -61,6 +61,12 @@ async def ensure_indexes(db: AsyncIOMotorDatabase) -> None:
             IndexModel([("project_id", ASCENDING)]),
         ]
     )
+    await db.chat_messages.create_indexes(
+        [
+            IndexModel([("message_id", ASCENDING)], unique=True),
+            IndexModel([("project_id", ASCENDING), ("created_at", ASCENDING)]),
+        ]
+    )
 
 
 def utc_now() -> datetime:

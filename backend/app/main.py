@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import file_content, files, health, projects, query
+from app.api.routes import chat, file_content, files, health, projects, query
 from app.core.config.settings import settings
 from app.core.logging.setup import setup_logging, get_logger
 from app.db.connection import close_mongodb_connection, connect_to_mongodb, get_database
@@ -44,3 +44,4 @@ app.include_router(projects.router)
 app.include_router(files.router)
 app.include_router(file_content.router)
 app.include_router(query.router)
+app.include_router(chat.router)
